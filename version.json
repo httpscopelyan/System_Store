@@ -1,10 +1,10 @@
 {
-  "version": "1.3.11",
+  "version": "1.3.12",
   "releaseDate": "2026-12-26",
   "minJavaVersion": 24,
-  "changelog": "feat: cédulas e moedas no caixa, fica na gaveta, quem fechou e divergência por forma",
+  "changelog": "fix: cancelar venda pede confirmação e ignora F7 repetido",
   "mandatory": false,
-  "sha256": "84eb72a638b2522304175d5a9505c9418c517985d1e9bc5d5e46d869dbfed876",
-  "size": 59909282,
-  "downloadUrl": "https://github.com/httpscopelyan/System_Store/releases/download/v1.3.11/scopel-store.jar"
+  "sha256": "86b983d399cd2dad0e1407628c7025d18f4d64109cb075a41d7c4190d60c3883",
+  "size": 59913359,
+  "downloadUrl": "https://github.com/httpscopelyan/System_Store/releases/download/v1.3.12/scopel-store.jar"
 }
