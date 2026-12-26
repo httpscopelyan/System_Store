@@ -1,6 +1,7 @@
 package br.com.scopel.pfv.beta.controller.support;
 
 import br.com.scopel.pfv.beta.model.CashRegister;
+import br.com.scopel.pfv.beta.service.cash.CashSplit;
 import javafx.scene.control.Label;
 
 import java.time.format.DateTimeFormatter;
@@ -26,11 +27,19 @@ public final class CashStatusPanel {
         statusLabel.setText(open ? "ABERTO" : "FECHADO");
         statusLabel.getStyleClass().setAll(open ? "status-open" : "status-closed");
         openingInfoLabel.setText(DATE_TIME.format(register.getOpenedAt())
-                + (register.getOperator() != null ? "\nAbertura por: " + register.getOperator().getName().toUpperCase() : ""));
+                + (register.getOperator() != null ? "\nAbertura por: " + register.getOperator().getName().toUpperCase() : "")
+                + split("Na abertura", register.openingSplit()));
         closingInfoLabel.setText(register.getClosedAt() == null ? "-"
                 : DATE_TIME.format(register.getClosedAt()) + "\nDiferença: "
-                + MoneyFormat.format(register.totalDifference()));
+                + MoneyFormat.format(register.totalDifference())
+                + (register.getClosedBy() == null ? "" : "\nFechado por: " + register.getClosedBy().getName().toUpperCase())
+                + split("Contado", register.closingSplit())
+                + split("Ficou na gaveta", register.leftInDrawer()));
         periodLabel.setText("Movimentação do Caixa - Abertura: " + DATE_TIME.format(register.getOpenedAt()));
+    }
+
+    private String split(String title, CashSplit split) {
+        return split == null ? "" : "\n" + title + ": " + split.describe();
     }
 
     public void showEmpty() {

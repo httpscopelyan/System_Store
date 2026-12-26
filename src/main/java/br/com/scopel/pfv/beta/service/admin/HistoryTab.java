@@ -54,10 +54,15 @@ public enum HistoryTab {
 
     CASH_REGISTERS("Caixas", true, """
             SELECT cr.id AS "Nº", cr.opened_at AS "Data/hora", u.name AS "Operador", cr.status AS "Situação",
-                   cr.opening_amount AS "Abertura", cr.expected_amount AS "Esperado", cr.closing_amount AS "Contado",
-                   cr.difference AS "Diferença", cr.closed_at AS "Fechado em"
+                   cr.opening_amount AS "Abertura", cr.opening_notes AS "Abertura cédulas",
+                   cr.opening_coins AS "Abertura moedas", cr.expected_amount AS "Esperado",
+                   cr.closing_amount AS "Contado", cr.closing_notes AS "Contado cédulas",
+                   cr.closing_coins AS "Contado moedas", cr.difference AS "Diferença",
+                   cr.left_notes AS "Ficou cédulas", cr.left_coins AS "Ficou moedas",
+                   cr.closed_at AS "Fechado em", cu.name AS "Fechado por"
             FROM cash_register cr
             JOIN users u ON u.id = cr.operator_id
+            LEFT JOIN users cu ON cu.id = cr.closed_by_id
             """),
 
     CASH_MOVEMENTS("Movimentações de caixa", true, """

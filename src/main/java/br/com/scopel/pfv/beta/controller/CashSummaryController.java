@@ -4,6 +4,7 @@ import br.com.scopel.pfv.beta.config.UserSession;
 import br.com.scopel.pfv.beta.controller.support.CashClosingFlow;
 import br.com.scopel.pfv.beta.controller.support.CashClosingLine;
 import br.com.scopel.pfv.beta.controller.support.CashClosingPanel;
+import br.com.scopel.pfv.beta.controller.support.DrawerSplitInput;
 import br.com.scopel.pfv.beta.controller.support.MoneyFormat;
 import br.com.scopel.pfv.beta.model.CashRegister;
 import br.com.scopel.pfv.beta.service.cash.CashSummary;
@@ -41,6 +42,11 @@ public class CashSummaryController {
     @FXML private TextField countedDebitField;
     @FXML private TextField countedExtraField;
     @FXML private TextField countedDrawerField;
+    @FXML private TextField countedNotesField;
+    @FXML private TextField countedCoinsField;
+    @FXML private TextField leftNotesField;
+    @FXML private TextField leftCoinsField;
+    @FXML private Label openingSplitLabel;
     @FXML private Label pixDifferenceLabel;
     @FXML private Label creditDifferenceLabel;
     @FXML private Label debitDifferenceLabel;
@@ -63,7 +69,9 @@ public class CashSummaryController {
                 new CashClosingLine(expectedCreditField, countedCreditField, creditDifferenceLabel),
                 new CashClosingLine(expectedDebitField, countedDebitField, debitDifferenceLabel),
                 new CashClosingLine(expectedExtraField, countedExtraField, extraDifferenceLabel),
-                extraNoteLabel, extraNoteField, totalDifferenceLabel, closeButton);
+                extraNoteLabel, extraNoteField, totalDifferenceLabel, closeButton,
+                new DrawerSplitInput(countedNotesField, countedCoinsField),
+                new DrawerSplitInput(leftNotesField, leftCoinsField));
     }
 
     public void bind(CashClosingFlow flow, Consumer<String> closingFinished) {
@@ -73,6 +81,8 @@ public class CashSummaryController {
 
     public void show(CashRegister register, CashSummary summary) {
         openingBalanceField.setText(MoneyFormat.format(summary.opening()));
+        openingSplitLabel.setText(register == null || register.openingSplit() == null
+                ? "" : register.openingSplit().describe());
         expectedCashInField.setText(MoneyFormat.format(summary.cashIn()));
         totalInField.setText(MoneyFormat.format(summary.totalIn()));
         cashOutField.setText(MoneyFormat.format(summary.cashOut()));

@@ -22,4 +22,5 @@ public interface CashRegisterRepository extends JpaRepository<CashRegister, Long
 
     List<CashRegister> findTop20ByOperator_IdInOrderByOpenedAtDesc(Collection<Long> operatorIds);
 
+    Optional<CashRegister> findFirstByStatusAndClosedAtNotNullOrderByClosedAtDesc(CashRegister.Status status);
 }

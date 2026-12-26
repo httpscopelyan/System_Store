@@ -53,7 +53,7 @@ public class CashSummaryService {
             rows.add(new CashMovementRow(sale.getCreatedAt(), true, totals.cash, totals.pix, totals.credit,
                     totals.debit, BigDecimal.ZERO, sale.getTotal(), sale.getId(),
                     sale.getCustomer() != null ? sale.getCustomer().getName() : ANONYMOUS_CUSTOMER,
-                    nameOf(sale.getOperator()), null));
+                    nameOf(sale.getOperator()), null, null));
         }
 
         BigDecimal supplements = BigDecimal.ZERO;
@@ -73,7 +73,7 @@ public class CashSummaryService {
             }
             rows.add(new CashMovementRow(movement.getCreatedAt(), entry, movement.getAmount(), BigDecimal.ZERO,
                     BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, movement.getAmount(), null,
-                    describe(movement), nameOf(movement.getOperator()), movement));
+                    describe(movement), nameOf(movement.getOperator()), movement, null));
         }
 
         BigDecimal extra = BigDecimal.ZERO;
@@ -81,7 +81,7 @@ public class CashSummaryService {
             extra = extra.add(charge.getAmount());
             rows.add(new CashMovementRow(charge.getCreatedAt(), true, BigDecimal.ZERO, BigDecimal.ZERO,
                     BigDecimal.ZERO, BigDecimal.ZERO, charge.getAmount(), charge.getAmount(), null,
-                    describe(charge), nameOf(charge.getOperator()), null));
+                    describe(charge), nameOf(charge.getOperator()), null, chargeForm(charge)));
         }
 
         rows.sort(Comparator.comparing(CashMovementRow::at));
@@ -119,10 +119,13 @@ public class CashSummaryService {
     }
 
     private String describe(DirectCharge charge) {
-        String chargeForm = charge.getMethod() == PaymentMethod.PIX ? "PIX"
-                : charge.getCardType() == CardType.DEBITO ? "Débito" : "Crédito";
-        String base = DIRECT_CHARGE_LABEL + " (" + chargeForm + ")";
+        String base = DIRECT_CHARGE_LABEL + " (" + chargeForm(charge) + ")";
         return charge.getNote() != null ? base + " - " + charge.getNote() : base;
+    }
+
+    private String chargeForm(DirectCharge charge) {
+        return charge.getMethod() == PaymentMethod.PIX ? "PIX"
+                : charge.getCardType() == CardType.DEBITO ? "Débito" : "Crédito";
     }
 
     private Map<Long, SaleReceiptTotals> receiptTotalsBySale(CashRegister cashRegister) {

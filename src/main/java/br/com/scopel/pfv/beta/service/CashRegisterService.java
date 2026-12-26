@@ -21,6 +21,8 @@ import br.com.scopel.pfv.beta.repository.PaymentRepository;
 import br.com.scopel.pfv.beta.repository.SaleRepository;
 import br.com.scopel.pfv.beta.repository.UserRepository;
 import br.com.scopel.pfv.beta.service.audit.AuditLogService;
+import br.com.scopel.pfv.beta.service.cash.CashSplit;
+import br.com.scopel.pfv.beta.service.cash.OpeningCheck;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -80,7 +82,22 @@ public class CashRegisterService {
     }
 
     @Transactional
+    public CashRegister open(User operator, CashSplit opening) {
+        String warning = openingWarning(opening).map(text -> " - " + text).orElse("");
+        return openRegister(operator, opening.total(), opening, warning);
+    }
+
+    @Transactional
     public CashRegister open(User operator, BigDecimal openingAmount) {
+        return openRegister(operator, openingAmount, null, "");
+    }
+
+    public Optional<String> openingWarning(CashSplit opening) {
+        return registerRepository.findFirstByStatusAndClosedAtNotNullOrderByClosedAtDesc(CashRegister.Status.CLOSED)
+                .flatMap(previous -> OpeningCheck.warning(previous, opening));
+    }
+
+    private CashRegister openRegister(User operator, BigDecimal openingAmount, CashSplit opening, String warning) {
         if (findOpenByOperator(operator).isPresent()) {
             throw new CashRegisterAlreadyOpenException(operator);
         }
@@ -90,11 +107,16 @@ public class CashRegisterService {
         cashRegister.setOperator(operator);
         cashRegister.setStatus(CashRegister.Status.OPEN);
         cashRegister.setOpeningAmount(openingAmount);
+        if (opening != null) {
+            cashRegister.setOpeningNotes(opening.notes());
+            cashRegister.setOpeningCoins(opening.coins());
+        }
         cashRegister.setOpenedAt(LocalDateTime.now());
 
         CashRegister opened = registerRepository.save(cashRegister);
         auditLogService.record(operator, AuditAction.CASH_OPENED, AuditEntityType.CASH_REGISTER, opened.getId(),
-                "Caixa #" + opened.getId() + " aberto", null, "R$ " + money(openingAmount));
+                "Caixa #" + opened.getId() + " aberto" + (opening == null ? "" : " com " + opening.describe()) + warning,
+                null, "R$ " + money(openingAmount));
         return opened;
     }
 
@@ -266,6 +288,11 @@ public class CashRegisterService {
 
     @Transactional
     public CashRegister close(Long cashRegisterId, BigDecimal countedAmount) {
+        return close(cashRegisterId, countedAmount, null);
+    }
+
+    @Transactional
+    public CashRegister close(Long cashRegisterId, BigDecimal countedAmount, User closedBy) {
 
         CashRegister r = registerRepository.findById(cashRegisterId)
                 .orElseThrow(() -> new RegisterNotFindException("Caixa não registrado!"));
@@ -284,9 +311,10 @@ public class CashRegisterService {
         r.setDifference(countedAmount.subtract(expected));
         r.setClosedAt(LocalDateTime.now());
         r.setStatus(CashRegister.Status.CLOSED);
+        r.setClosedBy(closedBy);
 
         CashRegister closed = registerRepository.save(r);
-        auditLogService.record(null, AuditAction.CASH_CLOSED, AuditEntityType.CASH_REGISTER, closed.getId(),
+        auditLogService.record(closedBy, AuditAction.CASH_CLOSED, AuditEntityType.CASH_REGISTER, closed.getId(),
                 "Caixa #" + closed.getId() + " fechado - esperado R$ " + money(expected) + ", contado R$ "
                         + money(countedAmount) + ", diferenca R$ " + money(closed.getDifference()),
                 money(expected), money(countedAmount));

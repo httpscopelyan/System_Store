@@ -63,6 +63,14 @@ Plano de 2026-10-31 (`TASKs/IMPLEMENTATION-PLAN.md`).
 
 ---
 
+## Novidades de 2026-12-26: cédulas e moedas no caixa
+
+- **Abrir:** conte a gaveta e digite **Cédulas** e **Moedas** (use 0 se não houver).
+- **Fechar:** conte tudo que está na gaveta, incluindo o troco da abertura, e digite cédulas e moedas. O sistema soma.
+- **Fica na gaveta:** informe o que vai permanecer para o próximo caixa (0 se retirar tudo).
+- Se a abertura for diferente do que ficou, aparece um aviso. O caixa abre mesmo assim.
+- Quando há diferença, a tela mostra em qual forma de pagamento ela está.
+
 ## Novidades de 2026-11-26
 
 **Sem janela de gerente no Estoque**

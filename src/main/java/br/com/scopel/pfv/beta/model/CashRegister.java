@@ -1,6 +1,9 @@
 package br.com.scopel.pfv.beta.model;
 
+import br.com.scopel.pfv.beta.service.cash.CashSplit;
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -70,6 +73,40 @@ public class CashRegister {
 
     @Column(length = 155)
     private String extraNote;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal openingNotes;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal openingCoins;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal closingNotes;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal closingCoins;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal leftNotes;
+
+    @Getter @Setter @Column(precision = 10, scale = 2)
+    private BigDecimal leftCoins;
+
+    @Getter @Setter @ManyToOne
+    @JoinColumn(name = "closed_by_id")
+    private User closedBy;
+
+    public CashSplit openingSplit() {
+        return CashSplit.of(openingNotes, openingCoins);
+    }
+
+    public CashSplit closingSplit() {
+        return CashSplit.of(closingNotes, closingCoins);
+    }
+
+    public CashSplit leftInDrawer() {
+        return CashSplit.of(leftNotes, leftCoins);
+    }
 
     public BigDecimal totalDifference() {
         BigDecimal total = difference == null ? BigDecimal.ZERO : difference;

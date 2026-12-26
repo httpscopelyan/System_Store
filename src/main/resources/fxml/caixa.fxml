@@ -19,10 +19,13 @@
                 <Label text="Terminal Caixa" styleClass="win-label"/>
                 <ComboBox fx:id="terminalBox" maxWidth="Infinity"/>
 
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <TextField fx:id="openingAmountField" promptText="Fundo" styleClass="win-input" HBox.hgrow="ALWAYS"/>
-                    <Button text="🗄 Abrir (F4)" onAction="#onOpen" styleClass="win-button-primary"/>
+                <Label text="Abertura: conte a gaveta" styleClass="win-label"/>
+                <HBox spacing="8">
+                    <TextField fx:id="openingNotesField" promptText="Cédulas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+                    <TextField fx:id="openingCoinsField" promptText="Moedas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
                 </HBox>
+                <Label fx:id="openingTotalLabel" styleClass="win-label-bold"/>
+                <Button text="🗄 Abrir (F4)" onAction="#onOpen" styleClass="win-button-primary" maxWidth="Infinity"/>
 
                 <Label fx:id="statusBigLabel" text="FECHADO" styleClass="status-closed"/>
 

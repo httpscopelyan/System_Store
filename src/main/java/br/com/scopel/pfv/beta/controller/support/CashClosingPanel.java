@@ -2,6 +2,7 @@ package br.com.scopel.pfv.beta.controller.support;
 
 import br.com.scopel.pfv.beta.model.CashRegister;
 import br.com.scopel.pfv.beta.service.cash.CashClosingService;
+import br.com.scopel.pfv.beta.service.cash.CashSplit;
 import br.com.scopel.pfv.beta.service.cash.CashSummary;
 import br.com.scopel.pfv.beta.service.cash.ClosingCount;
 import javafx.scene.control.Button;
@@ -9,19 +10,23 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 public final class CashClosingPanel {
 
     public static final String MISSING_COUNT_MESSAGE =
-            "Informe o valor contado na gaveta, PIX, Crédito, Débito e Extra (use 0 se não houve).";
+            "Informe o valor contado em cédulas e moedas, o que fica na gaveta, PIX, Crédito, Débito e Extra "
+                    + "(use 0 se não houve).";
     public static final String MISSING_EXTRA_NOTE_MESSAGE =
             "Informe a Observação do Extra: o valor contado é diferente do esperado.";
 
     private static final String EXTRA_NOTE_OPTIONAL_TEXT = "Observação do Extra";
     private static final String EXTRA_NOTE_REQUIRED_TEXT =
             "Observação do Extra (obrigatória: contado difere do esperado)";
+
+    private static final List<String> LINE_NAMES = List.of("Dinheiro", "PIX", "Crédito", "Débito", "Extra");
 
     private final CashClosingLine drawerLine;
     private final CashClosingLine pixLine;
@@ -32,13 +37,16 @@ public final class CashClosingPanel {
     private final TextField extraNoteField;
     private final Label totalDifferenceLabel;
     private final Button closeButton;
+    private final DrawerSplitInput countedDrawer;
+    private final DrawerSplitInput leftInDrawer;
 
     private String shownRegisterKey = "";
     private boolean editable;
 
     public CashClosingPanel(CashClosingLine drawerLine, CashClosingLine pixLine, CashClosingLine creditLine,
                             CashClosingLine debitLine, CashClosingLine extraLine, Label extraNoteLabel,
-                            TextField extraNoteField, Label totalDifferenceLabel, Button closeButton) {
+                            TextField extraNoteField, Label totalDifferenceLabel, Button closeButton,
+                            DrawerSplitInput countedDrawer, DrawerSplitInput leftInDrawer) {
         this.drawerLine = drawerLine;
         this.pixLine = pixLine;
         this.creditLine = creditLine;
@@ -48,6 +56,9 @@ public final class CashClosingPanel {
         this.extraNoteField = extraNoteField;
         this.totalDifferenceLabel = totalDifferenceLabel;
         this.closeButton = closeButton;
+        this.countedDrawer = countedDrawer;
+        this.leftInDrawer = leftInDrawer;
+        countedDrawer.onChanged(this::showDrawerTotal);
         MaxLengthInput.limit(extraNoteField, CashClosingService.MAX_EXTRA_NOTE_LENGTH);
         lines().forEach(line -> line.onCountedChanged(this::refreshDifferences));
     }
@@ -67,16 +78,20 @@ public final class CashClosingPanel {
             showCounted(closed ? register : null);
         }
         lines().forEach(line -> line.setEditable(open));
+        drawerLine.setEditable(false);
+        countedDrawer.setEditable(open);
+        leftInDrawer.setEditable(open);
         extraNoteField.setEditable(open);
         closeButton.setDisable(!open);
         refreshDifferences();
     }
 
     public Optional<ClosingCount> closingCount() {
-        if (lines().stream().anyMatch(line -> line.countedAmount() == null)) {
+        if (countedDrawer.split() == null || leftInDrawer.split() == null
+                || lines().stream().anyMatch(line -> line.countedAmount() == null)) {
             return Optional.empty();
         }
-        return Optional.of(new ClosingCount(drawerLine.countedAmount(), pixLine.countedAmount(),
+        return Optional.of(ClosingCount.split(countedDrawer.split(), leftInDrawer.split(), pixLine.countedAmount(),
                 creditLine.countedAmount(), debitLine.countedAmount(), extraLine.countedAmount(),
                 extraNoteField.getText()));
     }
@@ -94,6 +109,8 @@ public final class CashClosingPanel {
     }
 
     private void showCounted(CashRegister closedRegister) {
+        countedDrawer.show(closedRegister == null ? null : closedRegister.closingSplit());
+        leftInDrawer.show(closedRegister == null ? null : closedRegister.leftInDrawer());
         drawerLine.showCounted(closedRegister == null ? null : closedRegister.getClosingAmount());
         pixLine.showCounted(closedRegister == null ? null : closedRegister.getCountedPix());
         creditLine.showCounted(closedRegister == null ? null : closedRegister.getCountedCredit());
@@ -101,6 +118,11 @@ public final class CashClosingPanel {
         extraLine.showCounted(closedRegister == null ? null : closedRegister.getCountedExtra());
         String extraNote = closedRegister == null ? null : closedRegister.getExtraNote();
         extraNoteField.setText(extraNote == null ? "" : extraNote);
+    }
+
+    private void showDrawerTotal() {
+        CashSplit split = countedDrawer.split();
+        drawerLine.showCounted(split == null ? null : split.total());
     }
 
     private boolean extraDiffers() {
@@ -147,13 +169,25 @@ public final class CashClosingPanel {
         if (balanced) {
             totalDifferenceLabel.setText("Caixa confere: sem diferença.");
         } else {
-            String verdict = totalDifference.signum() < 0 ? "FALTA "
-                    : totalDifference.signum() > 0 ? "SOBRA " : "DIVERGÊNCIA ";
-            totalDifferenceLabel.setText(verdict + MoneyFormat.format(totalDifference.abs())
+            String verdict = totalDifference.signum() < 0 ? "FALTA " + MoneyFormat.format(totalDifference.abs())
+                    : totalDifference.signum() > 0 ? "SOBRA " + MoneyFormat.format(totalDifference) : "DIVERGÊNCIA";
+            totalDifferenceLabel.setText(verdict + divergentLines()
                     + " — diferença total: " + MoneyFormat.format(totalDifference));
         }
         totalDifferenceLabel.getStyleClass().add(balanced ? CashClosingLine.DIFFERENCE_OK_STYLE
                 : CashClosingLine.DIFFERENCE_BAD_STYLE);
+    }
+
+    private String divergentLines() {
+        List<String> divergences = new ArrayList<>();
+        for (int index = 0; index < LINE_NAMES.size(); index++) {
+            BigDecimal difference = lines().get(index).difference();
+            if (difference != null && difference.signum() != 0) {
+                divergences.add(LINE_NAMES.get(index) + (difference.signum() < 0 ? " falta " : " sobra ")
+                        + MoneyFormat.format(difference.abs()));
+            }
+        }
+        return " (" + String.join("; ", divergences) + ")";
     }
 
     private List<CashClosingLine> lines() {

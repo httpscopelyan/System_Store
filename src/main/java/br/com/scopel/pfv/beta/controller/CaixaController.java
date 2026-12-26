@@ -4,12 +4,11 @@ import br.com.scopel.pfv.beta.config.UserSession;
 import br.com.scopel.pfv.beta.controller.support.CashClosingFlow;
 import br.com.scopel.pfv.beta.controller.support.CashHistoryPresenter;
 import br.com.scopel.pfv.beta.controller.support.CashMovementActions;
+import br.com.scopel.pfv.beta.controller.support.CashOpeningForm;
 import br.com.scopel.pfv.beta.controller.support.CashStatusPanel;
-import br.com.scopel.pfv.beta.controller.support.DecimalInput;
 import br.com.scopel.pfv.beta.controller.support.ManagerAuthorizedAction;
 import br.com.scopel.pfv.beta.controller.support.SaleRefundAction;
 import br.com.scopel.pfv.beta.controller.support.ScenePoller;
-import br.com.scopel.pfv.beta.exception.CashRegisterAlreadyOpenException;
 import br.com.scopel.pfv.beta.model.CashRegister;
 import br.com.scopel.pfv.beta.model.User;
 import br.com.scopel.pfv.beta.service.CashRegisterService;
@@ -32,7 +31,6 @@ import javafx.stage.Window;
 import javafx.util.Duration;
 import org.springframework.stereotype.Component;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -59,6 +57,7 @@ public class CaixaController {
     private CashStatusPanel statusPanel;
     private CashClosingFlow closingFlow;
     private CashMovementActions movementActions;
+    private CashOpeningForm openingForm;
 
     @FXML private ComboBox<String> terminalBox;
     @FXML private Label statusBigLabel;
@@ -69,7 +68,9 @@ public class CaixaController {
     @FXML private Label closingInfoLabel;
     @FXML private CashMovementsController cashMovementsController;
     @FXML private CashSummaryController cashSummaryController;
-    @FXML private TextField openingAmountField;
+    @FXML private TextField openingNotesField;
+    @FXML private TextField openingCoinsField;
+    @FXML private Label openingTotalLabel;
     @FXML private Label periodLabel;
     @FXML private TextField movementAmountField;
     @FXML private ComboBox<String> movementReasonBox;
@@ -105,6 +106,8 @@ public class CaixaController {
         closingFlow = new CashClosingFlow(cashClosingService, cashRegisterService, receiptService, userSession,
                 statusLabel::setText);
         cashSummaryController.bind(closingFlow, this::finishClosing);
+        openingForm = new CashOpeningForm(openingNotesField, openingCoinsField, openingTotalLabel,
+                cashRegisterService, userSession);
         cashMovementsController.onMessage(statusLabel::setText);
         movementActions = new CashMovementActions(cashRegisterService,
                 new ManagerAuthorizedAction(managerAuthorizationController, userSession, this::window), this::window);
@@ -152,17 +155,11 @@ public class CaixaController {
 
     @FXML
     public void onOpen() {
-        try {
-            BigDecimal openingAmount = DecimalInput.parseRequired(openingAmountField.getText());
-            userSession.setCaixaAtual(cashRegisterService.open(userSession.getLoggedUser(), openingAmount));
+        CashOpeningForm.Result result = openingForm.open();
+        statusLabel.setText(result.message());
+        if (result.opened()) {
             pinnedRegisterId = null;
-            openingAmountField.clear();
-            statusLabel.setText("Caixa aberto!");
             onRefresh();
-        } catch (NumberFormatException invalidNumber) {
-            statusLabel.setText("Valor inválido");
-        } catch (CashRegisterAlreadyOpenException alreadyOpen) {
-            statusLabel.setText("Já existe um caixa aberto");
         }
     }
 

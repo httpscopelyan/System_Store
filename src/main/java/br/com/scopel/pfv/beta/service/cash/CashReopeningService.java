@@ -90,6 +90,11 @@ public class CashReopeningService {
         register.setExpectedExtra(null);
         register.setCountedExtra(null);
         register.setExtraNote(null);
+        register.setClosingNotes(null);
+        register.setClosingCoins(null);
+        register.setLeftNotes(null);
+        register.setLeftCoins(null);
+        register.setClosedBy(null);
     }
 
     private void writeBackup(Path directory, CashRegister register, String content) {

@@ -37,7 +37,7 @@ public final class CashClosingFlow {
             return "Não há caixa aberto para fechar.";
         }
         try {
-            CashRegister closed = closingService.close(open.getId(), counted);
+            CashRegister closed = closingService.close(open.getId(), counted, operator);
             userSession.setCaixaAtual(null);
             return CLOSED_PREFIX + "!  Diferença total: " + MoneyFormat.format(closed.totalDifference())
                     + printSuffix(closed);

@@ -126,7 +126,10 @@ class CaixaScreenTests {
 
     private void fillClosingCounts(String drawer, String pix, String credit, String debit, String extra)
             throws Exception {
-        screen.type("countedDrawerField", drawer);
+        screen.type("countedNotesField", drawer);
+        screen.type("countedCoinsField", "0");
+        screen.type("leftNotesField", "0");
+        screen.type("leftCoinsField", "0");
         screen.type("countedPixField", pix);
         screen.type("countedCreditField", credit);
         screen.type("countedDebitField", debit);
@@ -159,7 +162,7 @@ class CaixaScreenTests {
 
     @Test
     void closingWithAMissingCountIsRefusedAndTheRegisterStaysOpen() throws Exception {
-        screen.type("countedDrawerField", "50");
+        screen.type("countedNotesField", "50");
 
         click("Fechar Caixa");
 

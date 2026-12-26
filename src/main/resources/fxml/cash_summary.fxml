@@ -12,6 +12,7 @@
 
     <Label text="Saldo Inicial" styleClass="win-label-bold"/>
     <TextField fx:id="openingBalanceField" text="R$ 0,00" editable="false" styleClass="money-field"/>
+    <Label fx:id="openingSplitLabel" styleClass="win-label" wrapText="true"/>
 
     <Label text="(+) Totais das Entradas" styleClass="section-plus"/>
     <HBox spacing="6">
@@ -62,15 +63,31 @@
     <TextField fx:id="totalOutField" text="R$ 0,00" editable="false" styleClass="money-field"/>
 
     <Label text="(=) Saldo Caixa (Em Dinheiro)" styleClass="section-equals"/>
+    <Label text="Conte tudo que está na gaveta, incluindo o troco da abertura" styleClass="win-label" wrapText="true"/>
+    <HBox spacing="6">
+        <Label text="Cédulas:" styleClass="win-label-bold" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label text="Moedas:" styleClass="win-label-bold" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+    </HBox>
+    <HBox spacing="6">
+        <TextField fx:id="countedNotesField" promptText="Cédulas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+        <TextField fx:id="countedCoinsField" promptText="Moedas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+    </HBox>
     <HBox spacing="6">
         <Label text="Saldo Final:" styleClass="win-label-bold" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-        <Label text="Contado na gaveta:" styleClass="win-label-bold" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <Label text="Total contado:" styleClass="win-label-bold" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
     </HBox>
     <HBox spacing="6">
         <TextField fx:id="expectedDrawerBalanceField" text="R$ 0,00" editable="false" styleClass="money-field" HBox.hgrow="ALWAYS" prefWidth="110"/>
-        <TextField fx:id="countedDrawerField" promptText="Contado" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+        <TextField fx:id="countedDrawerField" promptText="Soma" editable="false" styleClass="money-field" HBox.hgrow="ALWAYS" prefWidth="110"/>
     </HBox>
     <Label fx:id="drawerDifferenceLabel" styleClass="win-label"/>
+
+
+    <Label text="Fica na gaveta para o próximo caixa" styleClass="win-label-bold" wrapText="true"/>
+    <HBox spacing="6">
+        <TextField fx:id="leftNotesField" promptText="Cédulas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+        <TextField fx:id="leftCoinsField" promptText="Moedas" styleClass="win-input" HBox.hgrow="ALWAYS" prefWidth="110"/>
+    </HBox>
 
     <Label fx:id="totalDifferenceLabel" styleClass="win-label-bold" wrapText="true"/>
     <Button fx:id="closeButton" text="🔒 Fechar Caixa" onAction="#onClose" styleClass="win-button-primary"
