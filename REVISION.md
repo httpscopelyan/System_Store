@@ -5,6 +5,15 @@ pontuais ficam em `FIXES.md`.
 
 ---
 
+## 2026-12-26 — F7 (cancelar venda) com confirmação e limite de repetição
+
+- Causa: o PC da loja recebeu F7 em rajada (15 vendas canceladas em 1,5 s) e o F7 cancelava sem perguntar.
+- `CancelSaleConfirmation` pergunta antes de cancelar (padrão: manter a venda); `CancelSaleGate` só aceita novo
+  pedido depois de 2 s sem nenhum. Testes: `CancelSaleGateTests`, `CancelSaleConfirmationTests`.
+- A origem física das teclas continua em investigação.
+
+---
+
 ## 2026-11-25 — Gaveta/impressora sem fila, leitor por página, preço sem gerente, boot
 
 ### Entregue

@@ -11,6 +11,8 @@ Plano de 2026-10-31 (`TASKs/IMPLEMENTATION-PLAN.md`).
 **Venda**
 - Digite ou bipe o código (ou parte do nome) e tecle Enter: o foco vai para *Qtd*; digite a quantidade e Enter.
 - `5*código` continua funcionando. Esc na quantidade cancela.
+- *Cancelar venda* (F7 ou botão) pede confirmação. Enter e Esc **mantêm** a venda; para cancelar, clique em
+  *Sim, cancelar a venda*. Tecla presa ou repetida abre a pergunta uma vez só (só aceita outro pedido depois de 2 s).
 - Com 2+ letras ou dígitos aparece a lista de sugestões: setas, Tab/Enter ou mouse escolhem.
 - Produto em KG troca o campo para *Peso (KG)* e mostra o valor antes de confirmar.
 

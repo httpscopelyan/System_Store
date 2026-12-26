@@ -26,10 +26,11 @@ public final class SaleAdjustments {
     private final UserSession userSession;
     private final TextField discountField;
     private final TextField customerIdField;
+    private final CancelSaleGate cancelSaleGate;
 
     public SaleAdjustments(ActiveSale activeSale, SaleView view, SaleService saleService,
                            CustomerService customerService, UserSession userSession,
-                           TextField discountField, TextField customerIdField) {
+                           TextField discountField, TextField customerIdField, CancelSaleGate cancelSaleGate) {
         this.activeSale = activeSale;
         this.view = view;
         this.saleService = saleService;
@@ -37,6 +38,7 @@ public final class SaleAdjustments {
         this.userSession = userSession;
         this.discountField = discountField;
         this.customerIdField = customerIdField;
+        this.cancelSaleGate = cancelSaleGate;
     }
 
     public void applyDiscount() {
@@ -95,7 +97,8 @@ public final class SaleAdjustments {
     }
 
     public void cancelSale() {
-        if (!requireSale()) {
+        if (!requireSale()
+                || !cancelSaleGate.approve(() -> CancelSaleConfirmation.ask(activeSale.current(), view.window()))) {
             return;
         }
         try {

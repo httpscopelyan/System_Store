@@ -4,6 +4,7 @@ import br.com.scopel.pfv.beta.config.Navigator;
 import br.com.scopel.pfv.beta.config.Page;
 import br.com.scopel.pfv.beta.config.UserSession;
 import br.com.scopel.pfv.beta.controller.support.ActiveSale;
+import br.com.scopel.pfv.beta.controller.support.CancelSaleGate;
 import br.com.scopel.pfv.beta.controller.support.SaleAdjustments;
 import br.com.scopel.pfv.beta.controller.support.SaleFocusGuard;
 import br.com.scopel.pfv.beta.controller.support.SaleScanFlow;
@@ -41,6 +42,7 @@ public class SaleController {
     private final CustomerService customerService;
     private final ReceiptService receiptService;
     private final QuickProductController quickProductController;
+    private final CancelSaleGate cancelSaleGate = new CancelSaleGate();
 
     private ActiveSale activeSale;
     private SaleView view;
@@ -90,7 +92,7 @@ public class SaleController {
                 codeField, quantityField, quantityLabel, quantityPreviewLabel, focusGuard);
         scanFlow.attachSuggestions();
         adjustments = new SaleAdjustments(activeSale, view, saleService, customerService, userSession,
-                discountField, customerIdField);
+                discountField, customerIdField, cancelSaleGate);
 
         for (TextField field : new TextField[]{discountField, customerIdField}) {
             field.clear();
