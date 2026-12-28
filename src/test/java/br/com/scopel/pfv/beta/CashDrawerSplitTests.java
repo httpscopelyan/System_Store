@@ -19,7 +19,6 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
@@ -85,11 +84,14 @@ class CashDrawerSplitTests {
     }
 
     @Test
-    void leavingMoreThanWasCountedIsRefused() {
+    void leavingMoreThanWasCountedIsAcceptedWithoutChangingTheDifference() {
         CashRegister register = cashRegisterService.open(operator, split("100", "50"));
 
-        assertThrows(IllegalArgumentException.class, () -> closingService.close(register.getId(),
-                count(split("100", "50"), split("40", "60")), operator));
+        CashRegister closed = closingService.close(register.getId(),
+                count(split("100", "50"), split("200", "60")), operator);
+
+        assertEquals(split("200", "60"), closed.leftInDrawer());
+        assertEquals(0, BigDecimal.ZERO.compareTo(closed.getDifference()));
     }
 
     @Test

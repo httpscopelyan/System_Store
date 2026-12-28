@@ -90,12 +90,6 @@ public class CashClosingService {
         if (drawer.total().compareTo(counted.cash()) != 0) {
             throw new IllegalArgumentException("Cédulas mais moedas não batem com o total contado.");
         }
-        CashSplit left = counted.left();
-        if (left != null && (left.notes().compareTo(drawer.notes()) > 0
-                || left.coins().compareTo(drawer.coins()) > 0)) {
-            throw new IllegalArgumentException(
-                    "O que fica na gaveta não pode ser maior que o contado, em cédulas e em moedas.");
-        }
     }
 
     private String normalizeExtraNote(String extraNote) {
